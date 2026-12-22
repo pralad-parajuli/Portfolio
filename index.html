@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pralad Parajuli | Realistic 3D Architectural &amp; Himalayan Portfolio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    body {
+      overflow-x: hidden;
+      background: var(--bg);
+    }
+
+    #webgl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      display: block;
+    }
+
+    .top-nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      pointer-events: none;
+    }
+
+    .logo-badge {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 0.92rem;
+      background: rgba(8, 12, 22, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      padding: 9px 16px;
+      border-radius: 999px;
+    }
+
+    .logo-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      box-shadow: 0 0 12px var(--teal);
+    }
+
+    .nav-links {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      background: rgba(8, 12, 22, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      padding: 5px;
+      border-radius: 999px;
+    }
+
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #030712;
+      background: linear-gradient(135deg, #f8fafc, #cbd5e1);
+      font-weight: 600;
+    }
+
+    .photo-control {
+      pointer-events: auto;
+    }
+
+    .photo-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #f8fafc;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: all 0.25s ease;
+    }
+
+    .photo-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    #photo-input {
+      display: none;
+    }
+
+    .scale-hud {
+      position: fixed;
+      left: 32px;
+      bottom: 24px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(8, 12, 22, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(14px);
+      padding: 10px 18px;
+      border-radius: 14px;
+      font-family: 'Space Grotesk', sans-serif;
+      pointer-events: none;
+    }
+
+    .scale-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .scale-value {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #fcd34d;
+    }
+
+    .scroll-track {
+      position: fixed;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 150px;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 99px;
+      z-index: 30;
+    }
+
+    .scroll-thumb {
+      width: 100%;
+      height: 20%;
+      background: linear-gradient(to bottom, #fcd34d, #2dd4bf, #38bdf8);
+      border-radius: 99px;
+    }
+
+    .scroll-container {
+      position: relative;
+      z-index: 10;
+    }
+
+    .story-section {
+      min-height: 100vh;
+      padding: 100px 8vw 80px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .section-inner {
+      max-width: 660px;
+      pointer-events: auto;
+    }
+
+    .section-inner.right-align {
+      margin-left: auto;
+    }
+
+    .section-inner.wide {
+      max-width: 1080px;
+    }
+
+    .eyebrow {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #fcd34d;
+      margin-bottom: 12px;
+      display: inline-block;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    .kinetic-heading {
+      font-family: 'Syne', 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 4.2vw, 3.5rem);
+      line-height: 1.08;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+      text-shadow: 0 4px 26px rgba(0, 0, 0, 0.75);
+    }
+
+    .kinetic-word {
+      display: inline-block;
+      overflow: hidden;
+      vertical-align: bottom;
+      margin-right: 0.22em;
+    }
+
+    .kinetic-word > span {
+      display: inline-block;
+      transform: translateY(115%) rotateX(40deg);
+      opacity: 0;
+      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.65s ease;
+    }
+
+    .story-section.in-view .kinetic-word > span {
+      transform: translateY(0) rotateX(0deg);
+      opacity: 1;
+    }
+
+    .fade-up {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.8s ease 0.18s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
+    }
+
+    .story-section.in-view .fade-up {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .lead-text {
+      font-size: 1.01rem;
+      line-height: 1.72;
+      color: #f1f5f9;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.9);
+      margin-bottom: 18px;
+      background: rgba(6, 10, 20, 0.45);
+      backdrop-filter: blur(8px);
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-section {
+      justify-content: flex-end;
+      padding-bottom: 78px;
+    }
+
+    .hero-tagline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      background: rgba(6, 10, 20, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(16px);
+      padding: 16px 24px;
+      border-radius: 18px;
+    }
+
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.82rem;
+      color: #fcd34d;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .scroll-arrow {
+      animation: bounceDown 1.6s infinite;
+    }
+
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(5px); }
+    }
+
+    /* Profile Card */
+    .profile-showcase {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      background: linear-gradient(135deg, rgba(8, 12, 24, 0.84), rgba(15, 23, 42, 0.72));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(20px);
+      padding: 22px 24px;
+      border-radius: 24px;
+      margin-bottom: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .avatar-aura {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #fcd34d, #2dd4bf, #38bdf8);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .avatar-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+      display: none;
+    }
+
+    .avatar-monogram {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+
+    .avatar-hover-pill {
+      position: absolute;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .avatar-aura:hover .avatar-hover-pill {
+      opacity: 1;
+    }
+
+    .profile-info {
+      flex: 1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #a7f3d0;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .status-pill::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .profile-info h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.4rem;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .profile-role {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .skill-card {
+      background: rgba(8, 12, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(16px);
+      padding: 16px 18px;
+      border-radius: 16px;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+
+    .skill-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--teal);
+    }
+
+    .skill-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f1f5f9;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-top: 16px;
+    }
+
+    .proj-card {
+      background: rgba(8, 12, 24, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      padding: 20px 22px;
+      border-radius: 18px;
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+
+    .proj-card:hover {
+      transform: translateY(-6px);
+      border-color: #fcd34d;
+    }
+
+    .proj-num {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.75rem;
+      color: #fcd34d;
+      letter-spacing: 0.15em;
+      margin-bottom: 6px;
+    }
+
+    .proj-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.12rem;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .proj-card ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .proj-card li {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .proj-card li::before {
+      content: '▹';
+      position: absolute;
+      left: 0;
+      color: var(--teal);
+    }
+
+    .edu-banner {
+      background: rgba(8, 12, 24, 0.76);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      backdrop-filter: blur(14px);
+      padding: 18px 22px;
+      border-radius: 18px;
+      margin-bottom: 16px;
+    }
+
+    .contact-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(8, 12, 24, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      font-size: 0.9rem;
+    }
+
+    .contact-row span {
+      color: var(--muted);
+    }
+
+    .contact-row strong {
+      color: #7dd3fc;
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(4, 8, 16, 0.88);
+      border: 3px dashed #fcd34d;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.45rem;
+      color: #fcd34d;
+    }
+
+    @media (max-width: 820px) {
+      .top-nav {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: center;
+        overflow-x: auto;
+      }
+      .story-section {
+        padding: 120px 6vw 60px;
+      }
+      .profile-showcase {
+        flex-direction: column;
+        text-align: center;
+      }
+      .profile-badges {
+        justify-content: center;
+      }
+      .scale-hud {
+        left: 14px;
+        bottom: 12px;
+        padding: 8px 12px;
+      }
+      .scroll-track {
+        display: none;
+      }
+    }
+    body::after{content:'';position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(2,5,12,.55))}
+    a:focus-visible,button:focus-visible{outline:2px solid #fcd34d;outline-offset:3px}
+    a.contact-row{text-decoration:none;color:inherit}
+    a.contact-row:hover{border-color:var(--teal)}
+    .avatar-inner{pointer-events:none}
+    @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+    body::after{background:linear-gradient(90deg,rgba(2,5,12,.35),transparent 50%,rgba(2,5,12,.35))}
+    .scale-hud{pointer-events:auto}
+    .scale-hud a{color:var(--muted);font-size:.7rem}
+  </style>
+</head>
+<body>
+  <canvas id="webgl-canvas"></canvas>
+
+  
+
+  <header class="top-nav">
+    <div class="logo-badge">
+      <div class="logo-dot"></div>
+      <span>PRALAD.DEV</span>
+    </div>
+
+    <nav class="nav-links" id="nav-links">
+      <a href="#hero" class="active">Home</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="photo-control">
+      <button class="photo-btn" id="swap">Change background</button>
+      <input type="file" id="photo-input" accept="image/*" />
+      <button class="photo-btn" id="upload-photo-btn">Set Profile Photo</button>
+    </div>
+  </header>
+
+  <div class="scale-hud">
+    <div>
+      <div class="scale-label">360° photograph</div>
+      <div class="scale-value" id="scale-value">Loading…</div>
+      <a href="https://polyhaven.com" target="_blank" rel="noopener">Photos: Poly Haven (CC0)</a>
+    </div>
+  </div>
+
+  <div class="scroll-track">
+    <div class="scroll-thumb" id="scroll-thumb"></div>
+  </div>
+
+  <main class="scroll-container">
+    <!-- 01. ARCHITECTURAL GLASS PAVILION (HERO) -->
+    <section id="hero" class="story-section hero-section in-view">
+      <div class="section-inner wide">
+        <h1 class="kinetic-heading" style="font-size:clamp(3rem,9vw,7rem)">Pralad Parajuli</h1>
+        <div class="hero-tagline-bar fade-up">
+          <div>
+            <div style="font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:1.05rem; color:#fff;">
+              Computer Engineering Student &nbsp;|&nbsp; AI/ML Enthusiast &nbsp;|&nbsp; Python Developer
+            </div>
+            <div style="font-size:0.84rem; color:#cbd5e1; margin-top:4px;">
+              Kathmandu, Nepal &nbsp;•&nbsp; Scroll to explore, move the mouse to look around
+            </div>
+          </div>
+          <div class="scroll-cue">
+            <span>Scroll down</span>
+            <span class="scroll-arrow">↓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. MIRROR ALPINE LAKE (PROFILE & EDUCATION) -->
+    <section id="about" class="story-section">
+      <div class="section-inner right-align">
+        <span class="eyebrow">Profile</span>
+        <h2 class="kinetic-heading" data-kinetic>Building Intelligent Systems &amp; AI Solutions</h2>
+
+        <div class="profile-showcase fade-up">
+          <div class="avatar-aura" id="profile-avatar-trigger" title="Click to set or change your photo">
+            <div class="avatar-inner">
+              <img id="profile-card-img" alt="Pralad Parajuli" />
+              <div class="avatar-monogram" id="profile-card-fallback">PP</div>
+            </div>
+            <div class="avatar-hover-pill">Update Photo</div>
+          </div>
+
+          <div class="profile-info">
+            <div class="status-pill">Open to AI / ML &amp; Software Internships</div>
+            <h3>Pralad Parajuli</h3>
+            <div class="profile-role">BE Computer Engineering • AI/ML &amp; Python Developer</div>
+            <div class="profile-badges">
+              <span class="tag">Kathmandu, Nepal</span>
+              <span class="tag">Nepali, English</span>
+              <span class="tag">Khwopa College</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="lead-text fade-up">
+          Computer Engineering student with a strong interest in Artificial Intelligence, Machine Learning, and software development. Familiar with Python, data analysis, machine learning fundamentals, deep learning, and Natural Language Processing. Has developed practical projects involving predictive modeling, NLP applications, and AI-powered systems.
+        </p>
+
+        <div class="edu-banner fade-up">
+          <div style="font-family:'Space Grotesk',sans-serif; color:#34d399; font-size:0.78rem; letter-spacing:0.12em; text-transform:uppercase;">
+            Education • Currently Pursuing
+          </div>
+          <h3 style="font-family:'Space Grotesk',sans-serif; font-size:1.2rem; margin:6px 0 4px;">
+            Bachelor of Engineering (BE) in Computer Engineering
+          </h3>
+          <p style="color:#cbd5e1; font-size:0.9rem;">Khwopa College, Nepal</p>
+        </div>
+
+        <div class="tags fade-up">
+          <span class="tag">Analytical Thinking &amp; Problem-Solving</span>
+          <span class="tag">Quick Learner</span>
+          <span class="tag">AI Research Interest</span>
+          <span class="tag">Independent &amp; Collaborative</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. HIMALAYAN RIDGES (SKILLS) -->
+    <section id="skills" class="story-section">
+      <div class="section-inner wide">
+        <span class="eyebrow">Skills</span>
+        <h2 class="kinetic-heading" data-kinetic>Technical Stack &amp; AI Capabilities</h2>
+        <div class="skills-grid fade-up">
+          <div class="skill-card">
+            <h3>Programming</h3>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">SQL</span><span class="tag">JavaScript</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <h3>Data Science</h3>
+            <div class="tags">
+              <span class="tag">NumPy</span><span class="tag">Pandas</span><span class="tag">Data Analysis</span><span class="tag">Scikit-learn</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <h3>Machine Learning</h3>
+            <div class="tags">
+              <span class="tag">Supervised Learning</span><span class="tag">Predictive Modeling</span><span class="tag">Model Evaluation</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <h3>Deep Learning</h3>
+            <div class="tags">
+              <span class="tag">PyTorch</span><span class="tag">Neural Networks</span><span class="tag">LSTM</span><span class="tag">Transformers</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <h3>AI &amp; NLP</h3>
+            <div class="tags">
+              <span class="tag">NLP</span><span class="tag">LLMs</span><span class="tag">LangChain</span><span class="tag">LangGraph</span><span class="tag">RAG</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <h3>Web &amp; Databases</h3>
+            <div class="tags">
+              <span class="tag">Flask</span><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">Streamlit</span><span class="tag">MongoDB</span><span class="tag">SQL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04. STRATOSPHERIC TWILIGHT (PROJECTS) -->
+    <section id="projects" class="story-section">
+      <div class="section-inner wide">
+        <span class="eyebrow">Projects</span>
+        <h2 class="kinetic-heading" data-kinetic>Featured AI &amp; 3D Projects</h2>
+        <div class="projects-grid fade-up">
+          <article class="proj-card">
+            <div class="proj-num">01 // TRANSFORMER NLP</div>
+            <h3>English-to-Nepali Neural Machine Translation</h3>
+            <ul>
+              <li>Built an experimental neural machine translation system for English-to-Nepali translation.</li>
+              <li>Explored Transformer architecture, tokenization, sequence processing, and model training using PyTorch.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">PyTorch</span><span class="tag">Transformers</span><span class="tag">NLP</span>
+            </div>
+          </article>
+
+          <article class="proj-card">
+            <div class="proj-num">02 // FINTECH NLP</div>
+            <h3>BankSTR – Suspicious Transaction Report Summarizer</h3>
+            <ul>
+              <li>Developed an application to summarize suspicious transaction reports.</li>
+              <li>Used Python, Flask, and NLP techniques to extract and process relevant information from reports.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">Flask</span><span class="tag">NLP</span>
+            </div>
+          </article>
+
+          <article class="proj-card">
+            <div class="proj-num">03 // GEMINI AI SYSTEM</div>
+            <h3>AI-Powered Tourism Complaint Management System</h3>
+            <ul>
+              <li>Worked on an AI-powered system for handling and routing tourism-related complaints.</li>
+              <li>Explored Gemini API integration and automated complaint classification.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Python</span><span class="tag">Gemini API</span><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">MongoDB</span>
+            </div>
+          </article>
+
+          <article class="proj-card">
+            <div class="proj-num">04 // PLANETARY 3D</div>
+            <h3>ARES – Mars Explorer</h3>
+            <ul>
+              <li>Developed an interactive 3D Mars exploration application.</li>
+              <li>Integrated planetary map layers, terrain visualization, and rover route visualization.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">JavaScript</span><span class="tag">CesiumJS</span><span class="tag">Node.js</span><span class="tag">Express.js</span>
+            </div>
+          </article>
+
+          <article class="proj-card">
+            <div class="proj-num">05 // PREDICTIVE ML</div>
+            <h3>Machine Learning Projects</h3>
+            <ul>
+              <li>Practiced customer purchase prediction and LSTM-based text classification.</li>
+              <li>Worked on data preprocessing, model training, and evaluation.</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">Scikit-learn</span><span class="tag">LSTM</span><span class="tag">Evaluation</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05. ORBITAL NIGHT OVER EARTH & MOON (CONTACT) -->
+    <section id="contact" class="story-section">
+      <div class="section-inner">
+        <span class="eyebrow">Contact</span>
+        <h2 class="kinetic-heading" data-kinetic>Let’s Build Meaningful Technology</h2>
+        <p class="lead-text fade-up">
+          Seeking an internship or entry-level opportunity in Artificial Intelligence, Machine Learning, Data Science, or Software Development to apply technical knowledge, gain practical industry experience, and contribute to meaningful projects.
+        </p>
+        <div class="contact-list fade-up">
+          <div class="contact-row"><span>Location</span><strong>Kathmandu, Nepal</strong></div>
+          <div class="contact-row"><span>Languages</span><strong>Nepali, English</strong></div>
+          <div id="my-contacts" style="display:contents"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+import * as THREE from 'three';
+    // FILL THESE IN. Empty ones stay hidden.
+    const CONTACT = { Email: '', GitHub: '', LinkedIn: '', Phone: '' };
+    for (const [label, value] of Object.entries(CONTACT)) {
+      if (!value) continue;
+      const a = document.createElement('a');
+      a.className = 'contact-row';
+      a.href = label === 'Email' ? `mailto:${value}` : label === 'Phone' ? `tel:${value}` : value;
+      a.innerHTML = '<span></span><strong></strong>';
+      a.children[0].textContent = label;
+      a.children[1].textContent = value.replace('https://', '');
+      document.getElementById('my-contacts').append(a);
+    }
+
+
+// One real photo per section. Put your own 360° (2:1) image path in "url" to override.
+const SCENES = [
+  { words: ['studio', 'interior', 'modern', 'window', 'hall'], url: '' },
+  { words: ['lake', 'mountain', 'sunset', 'water', 'golden'], url: '' },
+  { words: ['snow', 'mountain', 'peak', 'alps', 'clear'], url: '' },
+  { words: ['sunset', 'sky', 'clouds', 'evening', 'dusk'], url: '' },
+  { words: ['night', 'stars', 'moon', 'sky', 'mountain'], url: '' },
+];
+
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('webgl-canvas'), antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 1000);
+const resize = () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+};
+addEventListener('resize', resize);
+resize();
+
+const geo = new THREE.SphereGeometry(100, 128, 64);
+geo.scale(-1, 1, 1);
+const layers = SCENES.map((_, i) => {
+  const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthTest: false }));
+  m.renderOrder = i;
+  scene.add(m);
+  return m;
+});
+
+const label = document.getElementById('scale-value');
+const loader = new THREE.TextureLoader();
+const json = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+const list = json('https://api.polyhaven.com/assets?t=hdris');
+
+async function load(i) {
+  const sc = SCENES[i];
+  try {
+    let url = sc.url, name = 'Your photo';
+    if (!url) {
+      if (!sc.found) {
+        const score = ([id, a]) => {
+          const text = [id, a.name, ...(a.tags || []), ...(a.categories || [])].join(' ').toLowerCase();
+          return sc.words.reduce((n, w, k) => n + (text.includes(w) ? 10 - k : 0), 0);
+        };
+        sc.found = Object.entries(await list)
+          .sort((a, b) => score(b) - score(a) || b[1].download_count - a[1].download_count)
+          .slice(0, 8);
+        sc.pick = 0;
+        try { sc.pick = Number(localStorage.getItem('bg' + i)) || 0; } catch {}
+      }
+      const [id, a] = sc.found[sc.pick % sc.found.length];
+      url = (await json('https://api.polyhaven.com/files/' + id)).tonemapped.url;
+      name = a.name;
+    }
+    const tex = await loader.loadAsync(url);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    layers[i].material.map?.dispose();
+    layers[i].material.map = tex;
+    layers[i].material.needsUpdate = true;
+    sc.name = name;
+  } catch (e) {
+    console.error(e);
+    sc.name = 'Photo failed to load';
+  }
+}
+SCENES.reduce((p, _, i) => p.then(() => load(i)), Promise.resolve());
+
+const sections = [...document.querySelectorAll('.story-section')];
+const links = [...document.querySelectorAll('.nav-links a')];
+let pos = 0, smooth = 0, current = 0, mx = 0, my = 0, x = 0, y = 0;
+function onScroll() {
+  const mid = scrollY + innerHeight / 2;
+  current = Math.max(0, sections.findLastIndex((s) => s.offsetTop <= mid));
+  sections[current].classList.add('in-view');
+  links.forEach((a, i) => a.classList.toggle('active', i === current));
+  pos = sections.reduce((n, s, i) => i ? n + THREE.MathUtils.clamp((scrollY - s.offsetTop + innerHeight) / innerHeight, 0, 1) : 0, 0);
+  const max = document.documentElement.scrollHeight - innerHeight;
+  document.getElementById('scroll-thumb').style.transform = `translateY(${(scrollY / max) * 400}%)`;
+}
+addEventListener('scroll', onScroll);
+onScroll();
+addEventListener('pointermove', (e) => { mx = e.clientX / innerWidth - 0.5; my = e.clientY / innerHeight - 0.5; });
+
+document.getElementById('swap').addEventListener('click', () => {
+  const i = current, sc = SCENES[i];
+  if (!sc.found) return;
+  sc.pick = (sc.pick + 1) % sc.found.length;
+  try { localStorage.setItem('bg' + i, sc.pick); } catch {}
+  label.textContent = 'Loading…';
+  sc.name = 'Loading…';
+  load(i);
+});
+
+const input = document.getElementById('photo-input');
+const img = document.getElementById('profile-card-img');
+function showPhoto(src) {
+  img.src = src;
+  img.style.display = 'block';
+  document.getElementById('profile-card-fallback').style.display = 'none';
+}
+img.onerror = () => { img.style.display = 'none'; document.getElementById('profile-card-fallback').style.display = ''; };
+let saved = null;
+try { saved = localStorage.getItem('pralad_photo'); } catch {}
+showPhoto(saved || './pralad-photo.jpg');
+for (const id of ['upload-photo-btn', 'profile-avatar-trigger']) document.getElementById(id).onclick = () => input.click();
+input.onchange = () => {
+  const r = new FileReader();
+  r.onload = () => { showPhoto(r.result); try { localStorage.setItem('pralad_photo', r.result); } catch {} };
+  if (input.files[0]) r.readAsDataURL(input.files[0]);
+};
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+renderer.setAnimationLoop((t) => {
+  smooth += (pos - smooth) * 0.08;
+  x += (mx - x) * 0.05;
+  y += (my - y) * 0.05;
+  layers.forEach((m, i) => {
+    m.material.opacity = m.material.map ? (i === 0 ? 1 : THREE.MathUtils.clamp(smooth - i + 1, 0, 1)) : 0;
+  });
+  camera.rotation.set(-y * 0.35, -x * 0.7 - smooth * 0.35 - (calm ? 0 : t * 0.000012), 0, 'YXZ');
+  label.textContent = SCENES[current].name || 'Loading…';
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>
